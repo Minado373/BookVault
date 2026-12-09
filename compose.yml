@@ -1,0 +1,39 @@
+services:
+  db:
+    image: postgres:18
+    container_name: bookvault-db
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER} -d $${POSTGRES_DB}"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+      start_period: 10s
+    environment:
+      - POSTGRES_USER=bookvault
+      - POSTGRES_PASSWORD=bookvault
+      - POSTGRES_DB=bookvault
+
+    ports:
+      - "5433:5432"
+
+    volumes:
+      - postgres_data:/var/lib/postgresql
+  backend:
+    build: ./backend
+    container_name: bookvault-backend
+    ports:
+      - "3000:3000"
+    env_file:
+      - .env
+    depends_on:
+      - db
+  frontend:
+    build: ./frontend
+    container_name: bookvault-frontend
+    ports:
+      - "5173:5173"
+    depends_on:
+      - backend
+volumes:
+  postgres_data:
